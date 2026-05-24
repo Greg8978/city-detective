@@ -1,0 +1,74 @@
+{
+  "meta": {
+    "title": "City Detective — Bordeaux",
+    "theme": "detective",
+    "city": "Bordeaux",
+    "targets": ["famille"],
+    "duration_minutes": 120,
+    "mobility": "marche",
+    "mode": "cooperatif"
+  },
+  "players": {
+    "main": "Détective",
+    "organizer": "Inspecteur"
+  },
+  "unlock_code": "BORDEAUX",
+  "steps": [
+    {
+      "id": 1,
+      "name": "Point de départ",
+      "coords": { "lat": 44.841, "lng": -0.5698 },
+      "radius": 30,
+      "narrative": "Votre mission commence ici...",
+      "clue_hint": "Cherchez l'indice caché près de l'entrée.",
+      "answer": "exemple",
+      "success_message": "Bravo, vous avancez dans l'enquête !"
+    },
+    {
+      "id": 2,
+      "name": "La Grosse Cloche",
+      "coords": { "lat": 44.8356, "lng": -0.5713 },
+      "radius": 30,
+      "narrative": "La piste vous mène vers un monument historique.",
+      "clue_hint": "Regardez au pied du monument.",
+      "answer": "cloche",
+      "success_message": "Excellent ! L'enquête progresse."
+    },
+    {
+      "id": 3,
+      "name": "Miroir d'Eau",
+      "coords": { "lat": 44.8418, "lng": -0.5689 },
+      "radius": 30,
+      "narrative": "Le reflet de la vérité se trouve ici.",
+      "clue_hint": "Cherchez autour du plan d'eau.",
+      "answer": "miroir",
+      "success_message": "Incroyable ! Vous approchez du but."
+    }
+  ],
+  "quiz": {
+    "unlock_code": "DETECTIVE",
+    "questions": [
+      {
+        "question": "Dans quelle ville se passe cette aventure ?",
+        "options": ["Paris", "Lyon", "Bordeaux", "Marseille"],
+        "answer": 2
+      },
+      {
+        "question": "Quel fleuve traverse Bordeaux ?",
+        "options": ["La Loire", "La Garonne", "La Dordogne", "La Gironde"],
+        "answer": 1
+      }
+    ]
+  },
+  "activities": [
+    { "id": "quiz",   "label": "QUIZ",   "emoji": "❓", "isQuiz": true },
+    { "id": "course", "label": "COURSE", "emoji": "🏃", "unit": "Points" },
+    { "id": "enigme", "label": "ÉNIGME", "emoji": "🔍", "unit": "Manches" }
+  ],
+  "race": {
+    "checkpoints": [
+      { "id": 1, "name": "Départ",  "coords": { "lat": 44.841,  "lng": -0.5698 } },
+      { "id": 2, "name": "Arrivée", "coords": { "lat": 44.835,  "lng": -0.571  } }
+    ]
+  }
+}

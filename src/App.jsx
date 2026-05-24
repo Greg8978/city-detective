@@ -1,0 +1,409 @@
+import { useState, useEffect } from "react";
+import { C, FONT, btn, dialogStyle } from "./design.js";
+import CompassScreen from "./components/CompassScreen.jsx";
+import QuizScreen    from "./components/QuizScreen.jsx";
+import ScoreEntry    from "./components/ScoreEntry.jsx";
+import Scoreboard    from "./components/Scoreboard.jsx";
+import RaceScreen    from "./components/RaceScreen.jsx";
+
+// ─── CSS global ─────────────────────────────────────────────────────
+const globalCss = `
+  @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body, #root {
+    height: 100%; background: #000; color: #fff;
+    font-family: 'Press Start 2P', monospace;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior: none;
+  }
+  #root { max-width: 480px; margin: 0 auto; min-height: 100dvh; }
+  @keyframes pinDrop {
+    0%   { transform: translateY(-60px) scaleY(0.6); opacity: 0; }
+    70%  { transform: translateY(8px)   scaleY(1.1); opacity: 1; }
+    100% { transform: translateY(0)     scaleY(1);   opacity: 1; }
+  }
+  @keyframes flagWave {
+    0%,100% { transform: rotate(-8deg); }
+    50%     { transform: rotate(8deg);  }
+  }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    20%,60% { transform: translateX(-8px); }
+    40%,80% { transform: translateX(8px);  }
+  }
+  @keyframes starPop {
+    0%   { transform: scale(0); opacity: 0; }
+    70%  { transform: scale(1.2); }
+    100% { transform: scale(1);   opacity: 1; }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  button:active { transform: scale(0.96); }
+`;
+
+function GlobalStyle() {
+  useEffect(() => {
+    const style = document.createElement("style");
+    style.textContent = globalCss;
+    document.head.appendChild(style);
+    return () => document.head.removeChild(style);
+  }, []);
+  return null;
+}
+
+// ─── Logger local ────────────────────────────────────────────────────
+function useGameLog(config) {
+  const logRef = useState(() => [])[0];
+
+  const addEvent = (event) => {
+    logRef.push({ ...event, ts: Date.now(), time: new Date().toLocaleTimeString("fr-FR") });
+    try { localStorage.setItem("cd_log", JSON.stringify(logRef)); } catch(e) {}
+  };
+
+  return { addEvent };
+}
+
+// ─── APP ─────────────────────────────────────────────────────────────
+export default function App() {
+  const [config,   setConfig]   = useState(null);
+  const [loading,  setLoading]  = useState(true);
+  const [error,    setError]    = useState(null);
+  const [screen,   setScreen]   = useState("splash");
+  const [stepIdx,  setStepIdx]  = useState(0);
+  const [scores,   setScores]   = useState({});
+  const [scoreAct, setScoreAct] = useState(null);
+  const [playerName, setPlayerName] = useState("");
+
+  useEffect(() => {
+    fetch("./event.config.json")
+      .then(r => { if (!r.ok) throw new Error("Fichier introuvable"); return r.json(); })
+      .then(data => { setConfig(data); setLoading(false); })
+      .catch(e => { setError(e.message); setLoading(false); });
+  }, []);
+
+  const { addEvent } = useGameLog(config);
+
+  if (loading) return (
+    <>
+      <GlobalStyle />
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "center",
+        height: "100dvh", flexDirection: "column", gap: 16 }}>
+        <div style={{ fontSize: 48 }}>🔍</div>
+        <div style={{ fontFamily: FONT, fontSize: 9, color: C.gray }}>Chargement…</div>
+      </div>
+    </>
+  );
+
+  if (error) return (
+    <>
+      <GlobalStyle />
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "center",
+        height: "100dvh", flexDirection: "column", gap: 16, padding: 24 }}>
+        <div style={{ fontSize: 48 }}>❌</div>
+        <div style={{ fontFamily: FONT, fontSize: 8, color: C.red, textAlign: "center",
+          lineHeight: 2 }}>Erreur : {error}</div>
+      </div>
+    </>
+  );
+
+  const steps      = config.steps      ?? [];
+  const quiz       = config.quiz       ?? {};
+  const activities = config.activities ?? [];
+  const players    = config.players    ?? { main: "Détective", organizer: "Inspecteur" };
+  const checkpoints = (config.race?.checkpoints ?? []).map(cp => ({
+    ...cp, coords: cp.coords, target: cp.coords,
+  }));
+  const currentStep = steps[stepIdx];
+
+  const go = (s) => setScreen(s);
+
+  // ── SPLASH ──
+  if (screen === "splash") return (
+    <>
+      <GlobalStyle />
+      <div style={{ padding: 24, paddingTop: 60, textAlign: "center", animation: "fadeIn 0.5s ease" }}>
+        <div style={{ fontSize: 56, marginBottom: 16 }}>🔍</div>
+        <div style={{ fontFamily: FONT, fontSize: 14, color: C.yellow,
+          letterSpacing: 3, marginBottom: 8, lineHeight: 1.6 }}>
+          {config.meta?.title ?? "CITY DETECTIVE"}
+        </div>
+        <div style={{ fontFamily: FONT, fontSize: 8, color: C.gray,
+          marginBottom: 40, letterSpacing: 1 }}>
+          {config.meta?.city ?? ""} — {config.meta?.duration_minutes ?? "??"} min
+        </div>
+
+        <div style={{ ...dialogStyle, marginBottom: 24, textAlign: "left" }}>
+          <div style={{ fontSize: 9, lineHeight: 2.2 }}>
+            🗺 {steps.length} étapes à résoudre<br/>
+            🧭 Navigation GPS<br/>
+            🕵️ {config.meta?.mode ?? "Mission"}
+          </div>
+        </div>
+
+        <input
+          type="text"
+          value={playerName}
+          onChange={e => setPlayerName(e.target.value)}
+          placeholder={`Votre nom…`}
+          style={{ fontFamily: FONT, fontSize: "9px", padding: "14px 12px",
+            background: C.black, color: C.white, border: `3px solid ${C.white}`,
+            width: "100%", boxSizing: "border-box", marginBottom: 4,
+            textAlign: "center", letterSpacing: 2, outline: "none", borderRadius: 0 }}
+        />
+
+        <button style={btn(C.yellow, C.black, C.black)} onClick={() => {
+          addEvent({ type: "game_start", playerName });
+          setStepIdx(0);
+          go("compass");
+        }}>▶ COMMENCER L'ENQUÊTE</button>
+
+        {activities.length > 0 && (
+          <button style={{ ...btn(C.darkGray, C.white, C.gray), marginTop: 20 }}
+            onClick={() => go("scoreboard")}>🏆 SCOREBOARD</button>
+        )}
+
+        {checkpoints.length > 0 && (
+          <button style={{ ...btn(C.darkGray, C.white, C.gray) }}
+            onClick={() => go("race")}>🏃 COURSE</button>
+        )}
+
+        {quiz.questions?.length > 0 && (
+          <button style={{ ...btn(C.darkGray, C.white, C.gray) }}
+            onClick={() => go("quiz")}>❓ QUIZ</button>
+        )}
+      </div>
+    </>
+  );
+
+  // ── BOUSSOLE ──
+  if (screen === "compass" && currentStep) return (
+    <>
+      <GlobalStyle />
+      <div style={{ fontFamily: FONT, fontSize: 8, color: C.gray,
+        position: "fixed", top: 0, left: 0, right: 0, zIndex: 400,
+        background: "rgba(0,0,0,0.9)", padding: "6px 12px",
+        display: "flex", justifyContent: "space-between" }}>
+        <span style={{ color: C.yellow }}>ÉTAPE {stepIdx + 1}/{steps.length}</span>
+        <span>{currentStep.name}</span>
+        <button onClick={() => go("splash")} style={{ fontFamily: FONT, fontSize: 8,
+          background: "none", border: "none", color: C.gray, cursor: "pointer" }}>✕</button>
+      </div>
+      <CompassScreen
+        step={currentStep}
+        onArrived={() => go("clue")}
+        onLog={addEvent}
+        showTest={true}
+        arrivedTitle="VOUS ÊTES ARRIVÉS !"
+        arrivedLabel="✉️ J'AI TROUVÉ L'INDICE !"
+      />
+    </>
+  );
+
+  // ── INDICE / RÉPONSE ──
+  if (screen === "clue" && currentStep) {
+    return (
+      <>
+        <GlobalStyle />
+        <ClueScreen
+          step={currentStep}
+          onSolved={() => {
+            addEvent({ type: "enigma_solved", stepId: currentStep.id });
+            go("step_win");
+          }}
+          onBack={() => go("compass")}
+        />
+      </>
+    );
+  }
+
+  // ── VICTOIRE D'ÉTAPE ──
+  if (screen === "step_win" && currentStep) return (
+    <>
+      <GlobalStyle />
+      <div style={{ padding: 24, textAlign: "center", animation: "fadeIn 0.4s ease" }}>
+        <div style={{ fontSize: 56, marginBottom: 16 }}>⭐</div>
+        <div style={{ fontFamily: FONT, fontSize: 10, color: C.yellow,
+          letterSpacing: 2, marginBottom: 12 }}>ÉNIGME RÉSOLUE !</div>
+        <div style={{ ...dialogStyle, marginBottom: 24, fontSize: 9, lineHeight: 2 }}>
+          {currentStep.success_message ?? "Bravo ! Vous avancez dans l'enquête !"}
+        </div>
+        {stepIdx + 1 < steps.length ? (
+          <button style={btn(C.green, C.white, C.black)} onClick={() => {
+            addEvent({ type: "step_complete", stepId: currentStep.id });
+            setStepIdx(i => i + 1);
+            go("compass");
+          }}>▶ ÉTAPE SUIVANTE</button>
+        ) : (
+          <button style={btn(C.yellow, C.black, C.black)} onClick={() => {
+            addEvent({ type: "game_complete" });
+            go("finale");
+          }}>🏆 TERMINER L'AVENTURE</button>
+        )}
+        <button style={{ ...btn(C.darkGray, C.gray, C.gray), fontSize: 8 }}
+          onClick={() => go("splash")}>↩ ACCUEIL</button>
+      </div>
+    </>
+  );
+
+  // ── FINALE ──
+  if (screen === "finale") return (
+    <>
+      <GlobalStyle />
+      <div style={{ padding: 24, paddingTop: 60, textAlign: "center", animation: "fadeIn 0.5s ease" }}>
+        <div style={{ fontSize: 72, marginBottom: 16 }}>🏆</div>
+        <div style={{ fontFamily: FONT, fontSize: 12, color: C.yellow,
+          letterSpacing: 2, marginBottom: 20, lineHeight: 1.8 }}>
+          MISSION ACCOMPLIE !
+        </div>
+        <div style={{ ...dialogStyle, marginBottom: 24, fontSize: 9, lineHeight: 2 }}>
+          Bravo ! Vous avez résolu toutes les énigmes de l'enquête.
+        </div>
+        <button style={btn(C.yellow, C.black, C.black)} onClick={() => go("splash")}>
+          ↩ ACCUEIL
+        </button>
+      </div>
+    </>
+  );
+
+  // ── QUIZ ──
+  if (screen === "quiz") return (
+    <>
+      <GlobalStyle />
+      <QuizScreen
+        questions={quiz.questions ?? []}
+        onDone={result => {
+          setScores(s => ({ ...s, quiz: { a: result.score, b: 0, max: result.max } }));
+          go("splash");
+        }}
+        onLog={addEvent}
+        onBack={() => go("splash")}
+      />
+    </>
+  );
+
+  // ── COURSE ──
+  if (screen === "race") return (
+    <>
+      <GlobalStyle />
+      <RaceScreen
+        checkpoints={checkpoints}
+        player="a"
+        players={players}
+        onDone={() => go("splash")}
+        onLog={addEvent}
+      />
+    </>
+  );
+
+  // ── SAISIE SCORE ──
+  if (screen === "score_entry" && scoreAct) return (
+    <>
+      <GlobalStyle />
+      <ScoreEntry
+        activity={scoreAct}
+        players={players}
+        current={scores[scoreAct.id]}
+        onSave={s => {
+          setScores(prev => ({ ...prev, [scoreAct.id]: s }));
+          setScoreAct(null);
+          go("scoreboard");
+        }}
+        onBack={() => go("scoreboard")}
+      />
+    </>
+  );
+
+  // ── SCOREBOARD ──
+  if (screen === "scoreboard") return (
+    <>
+      <GlobalStyle />
+      <div style={{ paddingBottom: 16 }}>
+        <Scoreboard
+          activities={activities}
+          scores={scores}
+          players={players}
+          onBack={() => go("splash")}
+        />
+        <div style={{ padding: "0 16px" }}>
+          <div style={{ fontFamily: FONT, fontSize: 8, color: C.gray,
+            marginBottom: 8, marginTop: 8 }}>SAISIR UN SCORE :</div>
+          {activities.filter(a => !a.isQuiz).map(act => (
+            <button key={act.id}
+              style={{ ...btn(C.darkGray, C.white, C.gray), fontSize: 8, marginTop: 6 }}
+              onClick={() => { setScoreAct(act); go("score_entry"); }}>
+              {act.emoji} {act.label}
+            </button>
+          ))}
+        </div>
+      </div>
+    </>
+  );
+
+  // fallback
+  return (
+    <>
+      <GlobalStyle />
+      <div style={{ padding: 24, textAlign: "center" }}>
+        <button style={btn(C.yellow, C.black, C.black)} onClick={() => go("splash")}>
+          ↩ ACCUEIL
+        </button>
+      </div>
+    </>
+  );
+}
+
+// ─── Écran indice / saisie réponse ────────────────────────────────
+function ClueScreen({ step, onSolved, onBack }) {
+  const [input, setInput] = useState("");
+  const [shake, setShake] = useState(false);
+  const [hint,  setHint]  = useState(false);
+
+  const check = () => {
+    const norm = s => s.trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+    if (norm(input) === norm(step.answer ?? "")) {
+      onSolved();
+    } else {
+      setShake(true);
+      setTimeout(() => setShake(false), 500);
+    }
+  };
+
+  return (
+    <div style={{ padding: 16, paddingTop: 60, textAlign: "center" }}>
+      <div style={{ fontSize: 48, marginBottom: 16 }}>🔑</div>
+      <div style={{ fontFamily: FONT, fontSize: 10, color: C.yellow,
+        letterSpacing: 2, marginBottom: 16 }}>INDICE TROUVÉ</div>
+
+      {step.clue_hint && !hint && (
+        <div style={{ ...dialogStyle, marginBottom: 16, fontSize: 9, lineHeight: 2 }}>
+          {step.clue_hint}
+        </div>
+      )}
+
+      <input
+        type="text"
+        value={input}
+        onChange={e => setInput(e.target.value)}
+        onKeyDown={e => e.key === "Enter" && check()}
+        placeholder="Le mot-clé…"
+        style={{ fontFamily: FONT, fontSize: "9px", padding: "14px 12px",
+          background: C.black, color: C.white,
+          border: `3px solid ${shake ? C.red : C.white}`,
+          width: "100%", boxSizing: "border-box", marginBottom: 8,
+          textAlign: "center", letterSpacing: 3, outline: "none", borderRadius: 0,
+          animation: shake ? "shake 0.4s ease" : "none" }}
+      />
+      {shake && (
+        <div style={{ fontFamily: FONT, fontSize: 8, color: C.red, marginBottom: 8 }}>
+          ❌ Mauvaise réponse
+        </div>
+      )}
+
+      <button style={btn(C.green, C.white, C.black)} onClick={check}>▶ VALIDER</button>
+      <button style={{ ...btn(C.darkGray, C.gray, C.gray), fontSize: 8 }}
+        onClick={onBack}>↩ RETOUR</button>
+    </div>
+  );
+}
