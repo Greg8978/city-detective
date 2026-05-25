@@ -1,0 +1,141 @@
+{
+  "meta": {
+    "title": "City Detective — Bordeaux",
+    "theme": "detective",
+    "city": "Bordeaux",
+    "targets": ["famille"],
+    "duration_minutes": 120,
+    "mobility": "marche",
+    "mode": "cooperatif"
+  },
+  "players": {
+    "main": "Détective",
+    "organizer": "Inspecteur"
+  },
+  "unlock_code": "BORDEAUX",
+  "characters": [
+    {
+      "id": "inspecteur_moreau",
+      "name": "Inspecteur Moreau",
+      "role": "Votre contact",
+      "portrait": "🕵️",
+      "color": "#F5C542",
+      "description": "Un vétéran de la police bordelaise. Il a tout vu dans cette ville. Discret mais redoutable.",
+      "traits": [
+        { "label": "Âge",        "value": "58 ans" },
+        { "label": "Grade",      "value": "Inspecteur principal" },
+        { "label": "Spécialité", "value": "Crimes organisés", "revealed_at_step": 1 },
+        { "label": "Secret",     "value": "Il connaît le coupable...", "revealed_at_step": 2 }
+      ]
+    },
+    {
+      "id": "temoin_martin",
+      "name": "Martin",
+      "role": "Témoin",
+      "portrait": "👴",
+      "color": "#4A90E2",
+      "description": "Un vieil habitant du quartier qui dit n'avoir rien vu. Mais ses yeux racontent autre chose.",
+      "notes": "À interroger sur son emploi du temps du soir du 14.",
+      "traits": [
+        { "label": "Âge",        "value": "72 ans" },
+        { "label": "Profession", "value": "Retraité" },
+        { "label": "Fiabilité",  "value": "Douteuse", "revealed_at_step": 2 }
+      ]
+    },
+    {
+      "id": "suspecte_elena",
+      "name": "Éléna",
+      "role": "Suspecte",
+      "portrait": "💃",
+      "color": "#E74C3C",
+      "description": "Élégante et mystérieuse. Elle prétend être de passage à Bordeaux. On ne sait pas grand chose d'elle.",
+      "traits": [
+        { "label": "Alibi",      "value": "???", "revealed_at_step": 1 },
+        { "label": "Origine",    "value": "???", "revealed_at_step": 2 },
+        { "label": "Vrai nom",   "value": "???", "revealed_at_step": 3 }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": 1,
+      "name": "Point de départ",
+      "coords": { "lat": 44.841, "lng": -0.5698 },
+      "radius": 30,
+      "narrative": "Votre mission commence ici...",
+      "clue_hint": "Cherchez l'indice caché près de l'entrée.",
+      "answer": "exemple",
+      "success_message": "Bravo, vous avancez dans l'enquête !",
+      "scene_arrive": {
+        "character_id": "inspecteur_moreau",
+        "text": "Vous êtes arrivés. Bien.\n\nCe lieu n'est pas anodin — c'est ici que tout a commencé.\n\nCherchez attentivement autour de vous. L'indice est proche."
+      },
+      "scene_solve": {
+        "character_id": "inspecteur_moreau",
+        "text": "Excellent travail, détective.\n\nVotre prochaine piste vous mène vers un monument connu de tous les Bordelais.\n\nFaites confiance à votre instinct."
+      }
+    },
+    {
+      "id": 2,
+      "name": "La Grosse Cloche",
+      "coords": { "lat": 44.8356, "lng": -0.5713 },
+      "radius": 30,
+      "narrative": "La piste vous mène vers un monument historique.",
+      "clue_hint": "Regardez au pied du monument.",
+      "answer": "cloche",
+      "success_message": "Excellent ! L'enquête progresse.",
+      "scene_arrive": {
+        "character_id": "temoin_martin",
+        "text": "Ah... vous aussi vous cherchez quelque chose ici ?\n\nJ'ai rien vu, moi. Rien du tout.\n\nEnfin... peut-être quelque chose. Mais cherchez d'abord !"
+      },
+      "scene_solve": {
+        "character_id": "suspecte_elena",
+        "text": "Impressionnant.\n\nVous êtes meilleur que je ne le pensais.\n\nLe Miroir d'Eau vous attend. Mais attention... vous n'êtes pas les seuls à chercher."
+      }
+    },
+    {
+      "id": 3,
+      "name": "Miroir d'Eau",
+      "coords": { "lat": 44.8418, "lng": -0.5689 },
+      "radius": 30,
+      "narrative": "Le reflet de la vérité se trouve ici.",
+      "clue_hint": "Cherchez autour du plan d'eau.",
+      "answer": "miroir",
+      "success_message": "Incroyable ! Vous approchez du but.",
+      "scene_arrive": {
+        "character_id": "inspecteur_moreau",
+        "text": "Le Miroir d'Eau.\n\nDans ce reflet se cache la clé de toute l'affaire.\n\nConcentrez-vous. La réponse est devant vos yeux."
+      },
+      "scene_solve": {
+        "character_id": "inspecteur_moreau",
+        "text": "Vous avez résolu l'enquête.\n\nJe savais que vous en étiez capables.\n\nBordeaux peut dormir tranquille ce soir."
+      }
+    }
+  ],
+  "quiz": {
+    "unlock_code": "DETECTIVE",
+    "questions": [
+      {
+        "question": "Dans quelle ville se passe cette aventure ?",
+        "options": ["Paris", "Lyon", "Bordeaux", "Marseille"],
+        "answer": 2
+      },
+      {
+        "question": "Quel fleuve traverse Bordeaux ?",
+        "options": ["La Loire", "La Garonne", "La Dordogne", "La Gironde"],
+        "answer": 1
+      }
+    ]
+  },
+  "activities": [
+    { "id": "quiz",   "label": "QUIZ",   "emoji": "❓", "isQuiz": true },
+    { "id": "course", "label": "COURSE", "emoji": "🏃", "unit": "Points" },
+    { "id": "enigme", "label": "ÉNIGME", "emoji": "🔍", "unit": "Manches" }
+  ],
+  "race": {
+    "checkpoints": [
+      { "id": 1, "name": "Départ",  "coords": { "lat": 44.841,  "lng": -0.5698 } },
+      { "id": 2, "name": "Arrivée", "coords": { "lat": 44.835,  "lng": -0.571  } }
+    ]
+  }
+}

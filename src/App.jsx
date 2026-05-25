@@ -1,10 +1,14 @@
 import { useState, useEffect } from "react";
 import { C, FONT, btn, dialogStyle } from "./design.js";
-import CompassScreen from "./components/CompassScreen.jsx";
-import QuizScreen    from "./components/QuizScreen.jsx";
-import ScoreEntry    from "./components/ScoreEntry.jsx";
-import Scoreboard    from "./components/Scoreboard.jsx";
-import RaceScreen    from "./components/RaceScreen.jsx";
+import CompassScreen     from "./components/CompassScreen.jsx";
+import QuizScreen        from "./components/QuizScreen.jsx";
+import ScoreEntry        from "./components/ScoreEntry.jsx";
+import Scoreboard        from "./components/Scoreboard.jsx";
+import RaceScreen        from "./components/RaceScreen.jsx";
+import CharacterDialog   from "./components/CharacterDialog.jsx";
+import CharactersScreen  from "./components/CharactersScreen.jsx";
+import CatalogScreen     from "./components/CatalogScreen.jsx";
+import StoryDetail       from "./components/StoryDetail.jsx";
 
 // ─── CSS global ─────────────────────────────────────────────────────
 const globalCss = `
@@ -40,6 +44,18 @@ const globalCss = `
     from { opacity: 0; transform: translateY(12px); }
     to   { opacity: 1; transform: translateY(0); }
   }
+  @keyframes charBob {
+    0%,100% { transform: translateY(0); }
+    40%     { transform: translateY(-6px); }
+  }
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(40px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes blink {
+    0%,100% { opacity: 1; }
+    50%     { opacity: 0; }
+  }
   button:active { transform: scale(0.96); }
 `;
 
@@ -67,25 +83,54 @@ function useGameLog(config) {
 
 // ─── APP ─────────────────────────────────────────────────────────────
 export default function App() {
-  const [config,   setConfig]   = useState(null);
-  const [loading,  setLoading]  = useState(true);
-  const [error,    setError]    = useState(null);
-  const [screen,   setScreen]   = useState("splash");
-  const [stepIdx,  setStepIdx]  = useState(0);
-  const [scores,   setScores]   = useState({});
-  const [scoreAct, setScoreAct] = useState(null);
-  const [playerName, setPlayerName] = useState("");
+  // Catalog
+  const [catalog,        setCatalog]        = useState(null);
+  const [catalogLoading, setCatalogLoading] = useState(true);
+  const [selectedStory,  setSelectedStory]  = useState(null);
 
+  // Story config (chargé au lancement d'une histoire)
+  const [config,        setConfig]        = useState(null);
+  const [configLoading, setConfigLoading] = useState(false);
+
+  const [error,       setError]       = useState(null);
+  const [screen,      setScreen]      = useState("catalog");
+  const [stepIdx,     setStepIdx]     = useState(0);
+  const [scores,      setScores]      = useState({});
+  const [scoreAct,    setScoreAct]    = useState(null);
+  const [playerName,  setPlayerName]  = useState("");
+  const [sceneNext,   setSceneNext]   = useState(null);
+  const [sceneChar,   setSceneChar]   = useState(null);
+
+  // Chargement du catalogue au démarrage
   useEffect(() => {
-    fetch("./event.config.json")
-      .then(r => { if (!r.ok) throw new Error("Fichier introuvable"); return r.json(); })
-      .then(data => { setConfig(data); setLoading(false); })
-      .catch(e => { setError(e.message); setLoading(false); });
+    fetch("./catalog.json")
+      .then(r => { if (!r.ok) throw new Error("Catalogue introuvable"); return r.json(); })
+      .then(data => { setCatalog(data); setCatalogLoading(false); })
+      .catch(e => { setError(e.message); setCatalogLoading(false); });
   }, []);
+
+  // Lancement d'une histoire : fetch de son event.config.json
+  const launchStory = (story) => {
+    if (!story.available) return;
+    setConfigLoading(true);
+    setError(null);
+    fetch(story.config)
+      .then(r => { if (!r.ok) throw new Error("Config introuvable"); return r.json(); })
+      .then(data => {
+        setConfig(data);
+        setStepIdx(0);
+        setScores({});
+        setPlayerName("");
+        setConfigLoading(false);
+        setScreen("splash");
+      })
+      .catch(e => { setError(e.message); setConfigLoading(false); });
+  };
 
   const { addEvent } = useGameLog(config);
 
-  if (loading) return (
+  // ── Chargement catalogue ──
+  if (catalogLoading) return (
     <>
       <GlobalStyle />
       <div style={{ display: "flex", alignItems: "center", justifyContent: "center",
@@ -96,6 +141,20 @@ export default function App() {
     </>
   );
 
+  // ── Chargement config histoire ──
+  if (configLoading) return (
+    <>
+      <GlobalStyle />
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "center",
+        height: "100dvh", flexDirection: "column", gap: 16 }}>
+        <div style={{ fontSize: 48 }}>{selectedStory?.emoji ?? "🔍"}</div>
+        <div style={{ fontFamily: FONT, fontSize: 8, color: C.gray, textAlign: "center",
+          lineHeight: 2 }}>Préparation de<br/>l'enquête…</div>
+      </div>
+    </>
+  );
+
+  // ── Erreur ──
   if (error) return (
     <>
       <GlobalStyle />
@@ -104,7 +163,34 @@ export default function App() {
         <div style={{ fontSize: 48 }}>❌</div>
         <div style={{ fontFamily: FONT, fontSize: 8, color: C.red, textAlign: "center",
           lineHeight: 2 }}>Erreur : {error}</div>
+        <button style={btn(C.darkGray, C.gray, C.gray)} onClick={() => {
+          setError(null); setScreen("catalog");
+        }}>← RETOUR</button>
       </div>
+    </>
+  );
+
+  // ── CATALOGUE ──
+  if (screen === "catalog") return (
+    <>
+      <GlobalStyle />
+      <CatalogScreen
+        stories={catalog?.stories ?? []}
+        onDetails={story => { setSelectedStory(story); setScreen("story_detail"); }}
+        onLaunch={story  => { setSelectedStory(story); launchStory(story); }}
+      />
+    </>
+  );
+
+  // ── DÉTAIL HISTOIRE ──
+  if (screen === "story_detail" && selectedStory) return (
+    <>
+      <GlobalStyle />
+      <StoryDetail
+        story={selectedStory}
+        onBack={() => setScreen("catalog")}
+        onLaunch={() => launchStory(selectedStory)}
+      />
     </>
   );
 
@@ -112,12 +198,28 @@ export default function App() {
   const quiz       = config.quiz       ?? {};
   const activities = config.activities ?? [];
   const players    = config.players    ?? { main: "Détective", organizer: "Inspecteur" };
+  const characters = config.characters ?? [];
   const checkpoints = (config.race?.checkpoints ?? []).map(cp => ({
     ...cp, coords: cp.coords, target: cp.coords,
   }));
   const currentStep = steps[stepIdx];
 
   const go = (s) => setScreen(s);
+
+  // Lance une scène de dialogue si le step en a une, sinon va directement à nextScreen
+  const goWithScene = (sceneKey, nextScreen) => {
+    const scene = currentStep?.[sceneKey];
+    if (scene?.character_id) {
+      const char = characters.find(c => c.id === scene.character_id);
+      if (char) {
+        setSceneChar({ character: char, text: scene.text ?? "" });
+        setSceneNext(nextScreen);
+        setScreen("scene");
+        return;
+      }
+    }
+    go(nextScreen);
+  };
 
   // ── SPLASH ──
   if (screen === "splash") return (
@@ -159,8 +261,18 @@ export default function App() {
           go("compass");
         }}>▶ COMMENCER L'ENQUÊTE</button>
 
-        {activities.length > 0 && (
+        {characters.length > 0 && (
           <button style={{ ...btn(C.darkGray, C.white, C.gray), marginTop: 20 }}
+            onClick={() => go("characters")}>🕵️ PERSONNAGES</button>
+        )}
+
+        <button style={{ ...btn(C.darkGray, C.gray, C.gray), fontSize: "7px" }}
+          onClick={() => { setConfig(null); go("catalog"); }}>
+          ← CHANGER D'ENQUÊTE
+        </button>
+
+        {activities.length > 0 && (
+          <button style={{ ...btn(C.darkGray, C.white, C.gray) }}
             onClick={() => go("scoreboard")}>🏆 SCOREBOARD</button>
         )}
 
@@ -192,7 +304,7 @@ export default function App() {
       </div>
       <CompassScreen
         step={currentStep}
-        onArrived={() => go("clue")}
+        onArrived={() => goWithScene("scene_arrive", "clue")}
         onLog={addEvent}
         showTest={true}
         arrivedTitle="VOUS ÊTES ARRIVÉS !"
@@ -210,7 +322,7 @@ export default function App() {
           step={currentStep}
           onSolved={() => {
             addEvent({ type: "enigma_solved", stepId: currentStep.id });
-            go("step_win");
+            goWithScene("scene_solve", "step_win");
           }}
           onBack={() => go("compass")}
         />
@@ -338,6 +450,37 @@ export default function App() {
           ))}
         </div>
       </div>
+    </>
+  );
+
+  // ── SCÈNE DIALOGUE ──
+  if (screen === "scene" && sceneChar) return (
+    <>
+      <GlobalStyle />
+      <div style={{ padding: 16, paddingTop: 48 }}>
+        <CharacterDialog
+          character={sceneChar.character}
+          text={sceneChar.text}
+          onNext={() => {
+            const next = sceneNext ?? "splash";
+            setSceneChar(null);
+            setSceneNext(null);
+            go(next);
+          }}
+        />
+      </div>
+    </>
+  );
+
+  // ── PERSONNAGES ──
+  if (screen === "characters") return (
+    <>
+      <GlobalStyle />
+      <CharactersScreen
+        characters={characters}
+        stepIdx={stepIdx}
+        onBack={() => go("splash")}
+      />
     </>
   );
 
