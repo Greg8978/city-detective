@@ -1,6 +1,24 @@
 {
   "stories": [
     {
+      "id": "palais-rohan",
+      "title": "La Disparue du Palais Rohan",
+      "tagline": "Une restauratrice a disparu. Une fresque. Trois mots : « La cloche sait. »",
+      "emoji": "🏛️",
+      "color": "#4a7bc7",
+      "city": "Bordeaux",
+      "type": "enquête",
+      "duration_minutes": 90,
+      "distance_km": 2,
+      "difficulty": "facile",
+      "players": "2 à 8",
+      "mode": "coopératif",
+      "available": true,
+      "description": "Emma Casta, restauratrice au Musée d'Aquitaine, a disparu hier soir. Avant de disparaître elle a transmis une photo : une fresque dans les caves du Palais Rohan, avec ces mots — « La cloche sait. » L'Inspecteur Morel a besoin d'yeux sur le terrain. C'est vous.",
+      "tags": ["enquête", "outdoor", "patrimoine", "famille"],
+      "config": "./events/palais-rohan/event.config.json"
+    },
+    {
       "id": "bordeaux-detective",
       "title": "L'Affaire du Miroir",
       "tagline": "Un meurtre, trois suspects, une ville entière à fouiller",
@@ -13,7 +31,7 @@
       "difficulty": "moyen",
       "players": "2 à 6",
       "mode": "coopératif",
-      "available": true,
+      "available": false,
       "description": "Un crime mystérieux a été commis au pied du Miroir d'Eau. L'Inspecteur Moreau fait appel à vous pour élucider cette affaire qui trouble toute la ville de Bordeaux. Trois suspects, plusieurs indices dissimulés dans les rues, et une révélation finale qui changera tout...",
       "tags": ["enquête", "outdoor", "histoire", "famille"],
       "config": "./events/bordeaux-detective/event.config.json"

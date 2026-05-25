@@ -1,0 +1,165 @@
+{
+  "meta": {
+    "title": "La Disparue du Palais Rohan",
+    "theme": "detective",
+    "city": "Bordeaux",
+    "targets": ["famille", "adultes"],
+    "duration_minutes": 90,
+    "mobility": "marche",
+    "mode": "cooperatif"
+  },
+  "players": {
+    "main": "Détective",
+    "organizer": "Inspecteur Morel"
+  },
+  "intro": {
+    "type": "sms",
+    "sender": {
+      "name": "Inspecteur Morel",
+      "emoji": "🕵️",
+      "role": "Police judiciaire — Bordeaux",
+      "character_id": "inspecteur_morel"
+    },
+    "messages": [
+      {
+        "from": "sender",
+        "text": "Emma Casta, restauratrice au Musée d'Aquitaine, a disparu hier soir."
+      },
+      {
+        "from": "sender",
+        "text": "Avant de disparaître elle a fait parvenir une photo à une collègue : une fresque dans les caves du Palais Rohan.\n\nTrois mots griffonnés dessous — « La cloche sait. »"
+      },
+      {
+        "from": "sender",
+        "text": "On m'a dit que vous étiez les meilleurs pour ce genre d'affaire.\n\nJ'ai besoin d'yeux sur le terrain."
+      },
+      {
+        "from": "sender",
+        "text": "Retrouvez moi au plus vite sur la place Pey Berland, face au palais Rohan."
+      }
+    ],
+    "cta_label": "🧭 Démarrer la navigation"
+  },
+  "locations": [
+    {
+      "id": "place_pey_berland",
+      "name": "Place Pey Berland",
+      "emoji": "⛪",
+      "address": "Place Pey Berland, Bordeaux",
+      "color": "#4a7bc7",
+      "description": "Cœur historique de Bordeaux, dominée par la cathédrale Saint-André et la tour Pey Berland. C'est ici que l'Inspecteur Morel vous a donné rendez-vous pour le début de l'enquête.",
+      "traits": [
+        { "label": "Quartier", "value": "Centre historique" },
+        { "label": "Monument", "value": "Cathédrale Saint-André" },
+        { "label": "Indice trouvé", "value": "Enveloppe kraft sous le banc" }
+      ]
+    },
+    {
+      "id": "palais_rohan",
+      "name": "Palais Rohan",
+      "emoji": "🏛️",
+      "address": "Place Pey Berland, Bordeaux",
+      "color": "#c9a84c",
+      "description": "Ancien palais archiépiscopal, aujourd'hui Hôtel de Ville de Bordeaux. Ses caves renferment des fresques médiévales peu connues du grand public — dont celle qu'Emma Casta était en train de restaurer.",
+      "traits": [
+        { "label": "Type", "value": "Hôtel de Ville" },
+        { "label": "Époque", "value": "XVIIIe siècle" },
+        { "label": "Caves", "value": "Accès restreint", "revealed_at_step": 1 },
+        { "label": "Fresque", "value": "???", "revealed_at_step": 2 }
+      ]
+    }
+  ],
+  "characters": [
+    {
+      "id": "inspecteur_morel",
+      "name": "Inspecteur Morel",
+      "role": "Police judiciaire",
+      "portrait": "🕵️",
+      "color": "#c9a84c",
+      "description": "Inspecteur principal à la PJ de Bordeaux. Méthodique, discret. Il fait appel à des enquêteurs extérieurs quand l'affaire est trop sensible pour être traitée en interne.",
+      "traits": [
+        { "label": "Grade",       "value": "Inspecteur principal" },
+        { "label": "Service",     "value": "PJ Bordeaux" },
+        { "label": "Réputation",  "value": "Inflexible mais juste" }
+      ]
+    },
+    {
+      "id": "emma_casta",
+      "name": "Emma Casta",
+      "role": "Disparue",
+      "portrait": "👩",
+      "color": "#4a7bc7",
+      "description": "Restauratrice d'art au Musée d'Aquitaine depuis 8 ans. Spécialiste des fresques médiévales. Disparue le soir du 24 sans laisser de trace, sinon cette photo.",
+      "traits": [
+        { "label": "Âge",         "value": "34 ans" },
+        { "label": "Spécialité",  "value": "Fresques médiévales" },
+        { "label": "Dernier vu",  "value": "24 mai, 21h30, musée" },
+        { "label": "Mobile",      "value": "???", "revealed_at_step": 2 }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": 1,
+      "name": "Place Pey Berland",
+      "location_id": "place_pey_berland",
+      "coords": { "lat": 44.8378, "lng": -0.5767 },
+      "radius": 40,
+      "clue_hint": "L'Inspecteur Morel vous attend près de la fontaine. Cherchez une enveloppe kraft glissée sous le banc de pierre.",
+      "answer": "miroir",
+      "success_message": "Le premier indice est entre vos mains. La piste mène vers les caves du Palais Rohan.",
+      "scene_arrive": {
+        "character_id": "inspecteur_morel",
+        "text": "Vous êtes là. Bien.\n\nEmma travaillait sur une restauration dans les caves du Palais Rohan. Elle n'est pas rentrée chez elle.\n\nLa photo qu'elle a envoyée montre une fresque qu'aucun de mes hommes ne reconnaît.\n\nCherchez autour de vous. Elle a peut-être laissé quelque chose."
+      },
+      "riddles": [
+        {
+          "level": "detective",
+          "label": "🔍 Énigme Détective",
+          "question": "En 1137, une jeune femme de 15 ans traverse cette place pour se marier dans la cathédrale qui vous fait face. Ce mariage va sceller le destin de deux royaumes.\n\nSur le portail Royal de la Cathédrale Saint-André, comptez le nombre de personnages sculptés dans le tympan central.\n\nCe chiffre est le premier code de votre enquête.",
+          "hint": "Observez attentivement le portail nord de la cathédrale",
+          "answer": "12",
+          "type": "number"
+        },
+        {
+          "level": "junior",
+          "label": "🧒 Jeune Enquêteur",
+          "badge": "Adapté aux jeunes enquêteurs !",
+          "question": "Regarde bien la grande tour en face de toi. Tout en haut, il y a une statue dorée.\n\nC'est une dame ou un monsieur ?",
+          "answer": "Une dame",
+          "type": "choice",
+          "options": ["Une dame", "Un monsieur"]
+        },
+        {
+          "level": "explorer",
+          "label": "🧩 Énigme Explorateur",
+          "badge": "Adapté aux jeunes enquêteurs !",
+          "question": "La tour devant toi s'appelle la Tour Pey-Berland. Elle a été construite par un archevêque qui portait ce même nom.\n\nCherche sur la place une plaque ou une inscription qui indique l'année de sa construction.\n\nQuel siècle cela représente-t-il ?",
+          "answer": "XVe siècle",
+          "type": "choice",
+          "options": ["XIIIe siècle", "XIVe siècle", "XVe siècle", "XVIe siècle"]
+        },
+        {
+          "level": "all",
+          "label": "👁️ Défi visuel",
+          "question": "Depuis l'endroit où vous vous trouvez, trois bâtiments importants sont visibles.\n\nMettez-vous d'accord sur leurs noms avant de continuer.",
+          "type": "validation",
+          "reveal": [
+            { "name": "Cathédrale Saint-André", "fact": "Construite au XIIe siècle, elle a accueilli le mariage d'Aliénor d'Aquitaine en 1137." },
+            { "name": "Tour Pey-Berland", "fact": "Clocher séparé de la cathédrale, construit entre 1440 et 1446." },
+            { "name": "Palais Rohan", "fact": "Aujourd'hui Hôtel de Ville, il fut aussi palais impérial sous Napoléon." }
+          ]
+        }
+      ],
+      "transition_sms": {
+        "from": "Inspecteur Morel",
+        "emoji": "🕵️",
+        "message": "Bien joué. Emma était obsédée par cette tour. Dans ses notes : 'La cloche a sonné le départ d'Aliénor. Elle sonnera peut-être sa révélation.'\n\nDirection la Grosse Cloche."
+      }
+    }
+  ],
+  "quiz": {
+    "questions": []
+  },
+  "activities": []
+}

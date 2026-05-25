@@ -1,47 +1,58 @@
 export const C = {
-  sky:      "#5c94fc",
-  skyDark:  "#2038a8",
-  black:    "#000000",
-  white:    "#ffffff",
-  yellow:   "#fce000",
-  red:      "#e40000",
-  green:    "#00a800",
-  gray:     "#747474",
-  darkGray: "#2c2c2c",
-  coin:     "#f8b800",
-  star:     "#f8f800",
-  blue:     "#3860f8",
+  black:    "#0f1117",   // fond principal — gris ardoise profond
+  darkGray: "#1e2130",   // cartes, surfaces secondaires
+  midGray:  "#2e3248",   // bordures, séparateurs
+  white:    "#eae8e2",   // texte principal — ivoire chaud
+  gray:     "#7a7a9a",   // texte secondaire — légèrement bleuté
+  yellow:   "#c9a84c",   // or/ambre — accent principal
+  coin:     "#d4a53a",   // récompenses
+  star:     "#e8c860",   // étoiles
+  red:      "#c84040",   // danger / erreur
+  green:    "#3a9a60",   // succès
+  blue:     "#4a7bc7",   // info
+  sky:      "#4a7bc7",
+  skyDark:  "#2a4a8c",
 };
 
-export const FONT = "'Press Start 2P', monospace";
+export const FONT = "'Special Elite', serif";
+
+export const FS = {
+  xs:   "11px",
+  sm:   "13px",
+  md:   "15px",
+  lg:   "18px",
+  xl:   "22px",
+  xxl:  "28px",
+  hero: "36px",
+};
 
 export const dialogStyle = {
-  background: C.black,
-  border: `3px solid ${C.white}`,
-  boxShadow: `4px 4px 0 ${C.gray}`,
-  padding: "18px 16px",
+  background: C.darkGray,
+  border: `2px solid ${C.midGray}`,
+  boxShadow: `4px 4px 0 rgba(0,0,0,0.4)`,
+  padding: "20px 18px",
   fontFamily: FONT,
   color: C.white,
-  fontSize: "9px",
-  lineHeight: 2,
+  fontSize: FS.md,
+  lineHeight: 1.7,
   borderRadius: 0,
 };
 
 export const btn = (bg = C.white, color = C.black, border = C.black) => ({
   fontFamily: FONT,
-  fontSize: "8px",
-  padding: "14px 12px",
+  fontSize: FS.md,
+  padding: "16px 14px",
   background: bg,
   color,
-  border: `3px solid ${border}`,
-  boxShadow: `3px 3px 0 ${C.gray}`,
+  border: `2px solid ${border}`,
+  boxShadow: `3px 3px 0 rgba(0,0,0,0.4)`,
   cursor: "pointer",
   borderRadius: 0,
-  letterSpacing: "1px",
+  letterSpacing: "0.5px",
   width: "100%",
   textAlign: "center",
   display: "block",
   marginTop: "10px",
   transition: "transform 0.08s",
-  lineHeight: 1.6,
+  lineHeight: 1.4,
 });

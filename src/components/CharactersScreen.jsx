@@ -1,35 +1,26 @@
 import { useState } from "react";
-import { C, FONT, btn, dialogStyle } from "../design.js";
+import { C, FONT, FS, btn, dialogStyle } from "../design.js";
 
-// ─── CharactersScreen ─────────────────────────────────────────────────
-// Liste des personnages + consultation de fiche détaillée.
-// characters   : tableau depuis event.config.json
-// stepIdx      : étape courante (pour révéler les traits progressifs)
-// onBack       : retour à l'écran précédent
 export default function CharactersScreen({ characters = [], stepIdx = 0, onBack }) {
   const [selected, setSelected] = useState(null);
 
   if (selected) {
-    return <CharacterCard
-      character={selected}
-      stepIdx={stepIdx}
-      onBack={() => setSelected(null)}
-    />;
+    return <CharacterCard character={selected} stepIdx={stepIdx} onBack={() => setSelected(null)} />;
   }
 
   return (
     <div style={{ padding: 16, paddingTop: 24, animation: "fadeIn 0.3s ease" }}>
-      <div style={{ fontFamily: FONT, fontSize: 10, color: C.yellow,
-        letterSpacing: 2, marginBottom: 4, textAlign: "center" }}>
+      <div style={{ fontFamily: FONT, fontSize: FS.xl, color: C.yellow,
+        marginBottom: 6, textAlign: "center" }}>
         PERSONNAGES
       </div>
-      <div style={{ fontFamily: FONT, fontSize: 7, color: C.gray,
-        textAlign: "center", marginBottom: 24, letterSpacing: 1 }}>
+      <div style={{ fontFamily: FONT, fontSize: FS.sm, color: C.gray,
+        textAlign: "center", marginBottom: 24 }}>
         {characters.length} dans cette enquête
       </div>
 
       {characters.length === 0 && (
-        <div style={{ ...dialogStyle, textAlign: "center", fontSize: 8, lineHeight: 2 }}>
+        <div style={{ ...dialogStyle, textAlign: "center" }}>
           Aucun personnage défini.
         </div>
       )}
@@ -45,7 +36,6 @@ export default function CharactersScreen({ characters = [], stepIdx = 0, onBack 
   );
 }
 
-// ─── Ligne de liste ───────────────────────────────────────────────────
 function CharacterRow({ character, onClick }) {
   const isEmoji = character.portrait && !character.portrait.startsWith("./") && !character.portrait.startsWith("http") && !character.portrait.startsWith("/");
   const charColor = character.color ?? C.yellow;
@@ -54,7 +44,7 @@ function CharacterRow({ character, onClick }) {
     <div onClick={onClick}
       style={{ display: "flex", alignItems: "center", gap: 16,
         border: `2px solid ${charColor}`, background: C.darkGray,
-        padding: "12px 14px", marginBottom: 10, cursor: "pointer",
+        padding: "14px 16px", marginBottom: 10, cursor: "pointer",
         boxShadow: `3px 3px 0 ${C.gray}`, transition: "transform 0.08s",
         fontFamily: FONT }}
       onMouseDown={e => e.currentTarget.style.transform = "scale(0.97)"}
@@ -63,26 +53,25 @@ function CharacterRow({ character, onClick }) {
       onTouchEnd={e => e.currentTarget.style.transform = "scale(1)"}
     >
       {isEmoji ? (
-        <div style={{ fontSize: 40, lineHeight: 1, flexShrink: 0 }}>{character.portrait}</div>
+        <div style={{ fontSize: 48, lineHeight: 1, flexShrink: 0 }}>{character.portrait}</div>
       ) : (
         <img src={character.portrait} alt={character.name}
-          style={{ width: 48, height: 48, objectFit: "contain",
+          style={{ width: 56, height: 56, objectFit: "contain",
             filter: "drop-shadow(1px 1px 0 #000)", flexShrink: 0 }} />
       )}
       <div style={{ flex: 1, textAlign: "left" }}>
-        <div style={{ fontSize: 9, color: charColor, marginBottom: 4 }}>
+        <div style={{ fontSize: FS.lg, color: charColor, marginBottom: 5 }}>
           {character.name}
         </div>
-        <div style={{ fontSize: 7, color: C.gray, letterSpacing: 1 }}>
+        <div style={{ fontSize: FS.sm, color: C.gray }}>
           {character.role ?? "Personnage"}
         </div>
       </div>
-      <div style={{ fontSize: 10, color: C.gray }}>▶</div>
+      <div style={{ fontSize: FS.lg, color: C.gray }}>▶</div>
     </div>
   );
 }
 
-// ─── Fiche détaillée ──────────────────────────────────────────────────
 function CharacterCard({ character, stepIdx, onBack }) {
   const isEmoji = character.portrait && !character.portrait.startsWith("./") && !character.portrait.startsWith("http") && !character.portrait.startsWith("/");
   const charColor = character.color ?? C.yellow;
@@ -90,50 +79,44 @@ function CharacterCard({ character, stepIdx, onBack }) {
 
   return (
     <div style={{ padding: 16, paddingTop: 24, animation: "fadeIn 0.3s ease" }}>
-      {/* En-tête */}
-      <div style={{ textAlign: "center", marginBottom: 20 }}>
+      <div style={{ textAlign: "center", marginBottom: 24 }}>
         {isEmoji ? (
-          <div style={{ fontSize: 80, lineHeight: 1, marginBottom: 8 }}>
+          <div style={{ fontSize: 88, lineHeight: 1, marginBottom: 12 }}>
             {character.portrait}
           </div>
         ) : (
           <img src={character.portrait} alt={character.name}
-            style={{ width: 120, height: "auto", display: "inline-block",
-              filter: "drop-shadow(2px 2px 0 #000)", marginBottom: 8 }} />
+            style={{ width: 130, height: "auto", display: "inline-block",
+              filter: "drop-shadow(2px 2px 0 #000)", marginBottom: 12 }} />
         )}
-        <div style={{ fontFamily: FONT, fontSize: 11, color: charColor,
-          letterSpacing: 2, marginBottom: 6 }}>
+        <div style={{ fontFamily: FONT, fontSize: FS.xl, color: charColor, marginBottom: 8 }}>
           {character.name}
         </div>
-        <div style={{ fontFamily: FONT, fontSize: 8, color: C.gray, letterSpacing: 1 }}>
+        <div style={{ fontFamily: FONT, fontSize: FS.md, color: C.gray }}>
           {character.role ?? "Personnage"}
         </div>
       </div>
 
-      {/* Description */}
       {character.description && (
-        <div style={{ ...dialogStyle, marginBottom: 16, fontSize: 8,
-          lineHeight: 2, borderColor: charColor }}>
+        <div style={{ ...dialogStyle, marginBottom: 18, borderColor: charColor }}>
           {character.description}
         </div>
       )}
 
-      {/* Traits */}
       {traits.length > 0 && (
-        <div style={{ marginBottom: 16 }}>
-          <div style={{ fontFamily: FONT, fontSize: 8, color: C.yellow,
-            letterSpacing: 2, marginBottom: 10 }}>
+        <div style={{ marginBottom: 18 }}>
+          <div style={{ fontFamily: FONT, fontSize: FS.md, color: C.yellow, marginBottom: 12,
+            paddingBottom: 8, borderBottom: `2px solid ${C.darkGray}` }}>
             PROFIL
           </div>
           {traits.map((trait, i) => {
-            const revealedAt = trait.revealed_at_step ?? 0;
-            const isRevealed = stepIdx >= revealedAt;
+            const isRevealed = stepIdx >= (trait.revealed_at_step ?? 0);
             return (
               <div key={i} style={{ display: "flex", justifyContent: "space-between",
                 borderBottom: `1px solid ${C.darkGray}`,
-                padding: "8px 0", fontFamily: FONT }}>
-                <span style={{ fontSize: 7, color: C.gray }}>{trait.label}</span>
-                <span style={{ fontSize: 7,
+                padding: "10px 0", fontFamily: FONT }}>
+                <span style={{ fontSize: FS.sm, color: C.gray }}>{trait.label}</span>
+                <span style={{ fontSize: FS.sm,
                   color: isRevealed ? C.white : C.gray,
                   fontStyle: isRevealed ? "normal" : "italic" }}>
                   {isRevealed ? trait.value : "???"}
@@ -144,12 +127,12 @@ function CharacterCard({ character, stepIdx, onBack }) {
         </div>
       )}
 
-      {/* Notes de l'enquêteur */}
       {character.notes && (
-        <div style={{ ...dialogStyle, marginBottom: 16, fontSize: 8, lineHeight: 2,
+        <div style={{ ...dialogStyle, marginBottom: 18,
           borderColor: C.gray, borderStyle: "dashed" }}>
-          <div style={{ fontFamily: FONT, fontSize: 7, color: C.gray,
-            marginBottom: 8, letterSpacing: 1 }}>📝 NOTES</div>
+          <div style={{ fontFamily: FONT, fontSize: FS.sm, color: C.gray, marginBottom: 10 }}>
+            📝 NOTES
+          </div>
           {character.notes}
         </div>
       )}
